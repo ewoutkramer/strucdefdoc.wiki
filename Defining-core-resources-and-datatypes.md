@@ -1,8 +1,14 @@
-StructureDefinitions that define the content of core resources and datatypes can be recognized by the following elements in StructureDefinition:
+StructureDefinitions that define the content of core resources and datatypes can be recognized by the fact that the `StructureDefinition.constrainedType` is not present and kind is either 'datatype' or 'resource'. This is how the elements from StructureDefinition are used in the context of defining types and resources:
 
-* `StructureDefinition.url` takes the form `http://hl7.org/fhir/StructureDefinition/<typename>`
-* `StructureDefinition.kind` is set to either `datatype` or `resource`.
-* `StructureDefinition.constrainedType` is not present
+<table>
+<tr><td>url</td><td>required, takes the form `http://hl7.org/fhir/StructureDefinition/<typename>`</td></tr> 
+<tr><td>kind</td><td>required, and set to either `datatype` or `resource`</td></tr>
+<tr><td>constrainedType</td><td>prohibited</td>
+<tr><td>abstract</td><td>optional (see section about `base` below)</td>
+<tr><td>contextType</td><td>prohibited</td>
+<tr><td>context</td><td>prohibited</td>
+<tr><td>base</td><td>optional (see section about `base` below)</td></tr>
+</table>
 
 ### `base` element: Expressing the Resource and Datatype hierarchy 
 Even though these SD's do not express constraints, the value of `StructureDefinition.base` is still significant and names the base class of the given core type. Examples are:
