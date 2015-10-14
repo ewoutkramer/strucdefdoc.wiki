@@ -1,1 +1,1 @@
-Dit is een test: [Home]
+Dit is een test: [[Home]]
