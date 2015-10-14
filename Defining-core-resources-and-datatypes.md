@@ -19,164 +19,37 @@ Resource, DomainResource and Element are abstract types and do not themselves oc
  
 These SD's have two sets of ElementDefinitions. One is the `snapshot` containing the full definition of the type, including inherited members (so DomainResource would for example repeat the definition of `meta` that is defined in Resource). There's also a `differential` which only lists the elements that are added to the base by that type and so would start out with `text` for DomainResource and `identifier` for Patient.
 
-### The root ElementDefinition
-In fact, both `snapshot` and `differential` contain a "root" ElementDefinition, always the first in the list, which contains definitional data for the whole type. Here's you'll find the short description of the type, it's definition and mapping to other standards. Notable details are:
-* `ElementDefinition.path` is set to the name of the type
-* `ElementDefinition.min` is 0 and `ElementDefinition.max` is unbounded ('*')
-* `ElementDefinition.type` is a single type containing the code for the base type of the type defined (so mimics `StructureDefinition.base`, but is a code instead of an uri). The root elements for the types "Resource" and "Element" (having no base) have no `ElementDefinition.type`.
+### First ElementDefinition
+Both `snapshot` and `differential` contain a "root" ElementDefinition, always the first in the list, which contains data elements describing the whole type. Here's you'll find the short description of the type, it's definition and mapping to other standards. Notable details are:
 
-<table><tbody>
+<table>
+<tr><td>path</td><td>required, and set to the name of the type</td></tr>
 <tr><td>name</td><td>prohibited</td></tr>
-<tr><td>slicing
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-label
-</td>
-<td>
-optional
-</td>
-</tr>
-<tr>
-<td>
-short/definition
-</td>
-<td>
-required
-</td>
-</tr>
-<tr>
-<td>
-requirements/<br /> comments/alias
-</td>
-<td>
-optional
-</td>
-</tr>
-<tr>
-<td>
-base
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-nameReference
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-defaultValue[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-meaningWhenMissing
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-fixed[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-pattern[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-example[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-minValue[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-maxValue[x]
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-maxLength
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-mustSupport
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-isModifier
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-isSummary
-</td>
-<td>
-prohibited
-</td>inding
-</td>
-<td>
-prohibited
-</td>
-</tr>
-<tr>
-<td>
-constraint/mapping
-</td>
-<td>
-prohibited
-</td>
-</tr>
-</tbody>
+<tr><td>label</td><td>optional</td></tr>
+<tr><td>code</td><td>optional</td></tr>
+<tr><td>slicing</td><td>prohibited</td></tr>
+<tr><td>short/definition</td><td>required</td></tr>
+<tr><td>requirements/<br /> comments/alias</td><td>optional</td></tr>
+<tr><td>min/max</td><td>required and fixed to 0..* (unbounded)</td></tr>
+<tr><td>base</td><td>prohibited</td></tr>
+<tr><td>type</td><td>required, a single type containing the code for the base type of the type defined (so mimics `StructureDefinition.base`, but is a code instead of an uri). The root elements for the types "Resource" and "Element" (having no base) have no `ElementDefinition.type`.</td></tr>
+<tr><td>nameReference</td><td>prohibited</td></tr>
+<tr><td>defaultValue[x]</td><td>prohibited</td></tr>
+<tr><td>meaningWhenMissing</td><td>prohibited</td></tr>
+<tr><td>fixed[x]/<br>pattern[x]</td><td>prohibited</td></tr>
+<tr><td>example[x]</td><td>prohibited</td></tr>
+<tr><td>minValue[x]/<br>maxValue[x]</td><td>prohibited</td></tr>
+<tr><td>maxLength</td><td>prohibited</td></tr>
+<tr><td>condition</td><td>prohibited</td></tr>
+<tr><td>constraint</td><td>optional</td></tr>
+<tr><td>mustSupport</td><td>prohibited</td></tr>
+<tr><td>isModifier</td><td>prohibited</td></tr>
+<tr><td>isSummary</td><td>prohibited</td></tr>
+<tr><td>binding</td><td>prohibited</td></tr>
+<tr><td>mapping</td><td>prohibited</td></tr>
 </table>
 
-### Defining the elements of the type
+### Following elements
 After this root ElementDefinition, there will be an ElementDefinition for each member of the type. Each will have an `ElementDefinition.path` that is rooted in the name of the type itself. Examples are:
 
 * `Patient.identifier`
