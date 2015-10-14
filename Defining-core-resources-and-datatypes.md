@@ -21,7 +21,7 @@ Even though these SD's do not express constraints, the value of `StructureDefini
 
 Resource, DomainResource and Element are abstract types and do not themselves occur in FHIR payload, and as such have their `StructureDefinition.abstract` set to `true`. Resource and Element are respectively the root of the resource and datatype hierarchy and have no `StructureDefinition.base` 
 
->Well, in fact the base for Resource is currently set to the incorrect value "http://hl7.org/fhir/StructureDefinition/".
+>Well, in fact the base for Resource is currently set to the incorrect value "http://hl7.org/fhir/StructureDefinition/". See gForge tracker item #8852.
  
 These SD's have two sets of ElementDefinitions. One is the `snapshot` containing the full definition of the type, including inherited members (so DomainResource would for example repeat the definition of `meta` that is defined in Resource). There's also a `differential` which only lists the elements that are added to the base by that type and so would start out with `text` for DomainResource and `identifier` for Patient.
 
@@ -62,12 +62,42 @@ After this root ElementDefinition, there will be an ElementDefinition for each m
 * `Patient.contact`
 * `Patient.contact.name`
 
-Each path will appear exactly once (phrased differently: there is no slicing in definitions). Since resources and datatypes are not flat structures, the paths will introduce and "travel into" complex components within the type (here: `Patient.contact`), but obviously not into the core datatypes themselves, so the definition of `Patient.identifier` is not repeated here.
+Each path will appear exactly once (phrased differently: there is no notion if 'slicing' in base definitions).
+
+The meaning of each element in these ElementDefinitions are:
+
+<table>
+<tr><td>path</td><td>required, and is the full path of the element, including the root (which is the type as given in the first ElementDefinition)</td></tr>
+<tr><td>name</td><td>prohibited</td></tr>
+<tr><td>label</td><td>optional</td></tr>
+<tr><td>code</td><td>optional</td></tr>
+<tr><td>slicing</td><td>prohibited</td></tr>
+<tr><td>short/definition</td><td>required</td></tr>
+<tr><td>requirements/<br /> comments/alias</td><td>optional</td></tr>
+<tr><td>min/max</td><td>required</td></tr>
+<tr><td>base</td><td>prohibited</td></tr>
+<tr><td>type</td><td>required, type of the element or set to `BackboneElement` for complex elements (see below)</td></tr>
+<tr><td>nameReference</td><td>optional</td></tr>
+<tr><td>defaultValue[x]</td><td>optional</td></tr>
+<tr><td>meaningWhenMissing</td><td>optional</td></tr>
+<tr><td>fixed[x]/<br>pattern[x]</td><td>prohibited</td></tr>
+<tr><td>example[x]</td><td>prohibited</td></tr>
+<tr><td>minValue[x]/<br>maxValue[x]</td><td>prohibited</td></tr>
+<tr><td>maxLength</td><td>prohibited</td></tr>
+<tr><td>condition</td><td>optional</td></tr>
+<tr><td>constraint</td><td>optional</td></tr>
+<tr><td>mustSupport</td><td>prohibited</td></tr>
+<tr><td>isModifier</td><td>optional</td></tr>
+<tr><td>isSummary</td><td>optional</td></tr>
+<tr><td>binding</td><td>optional</td></tr>
+<tr><td>mapping</td><td>optional</td></tr>
+</table>
+ 
 
 ### Complex elements
-These complex components are themselves of type `BackboneElement`. The contents of these complex components are rendered differently in the snapshot and the differential: the snapshot repeats all members of the BackboneElement, whereas the differential just contains the relevant elements that make up the component. 
+Since resources and datatypes are not flat structures, sometimes the paths will introduce and "travel into" complex components within the type (here: `Patient.contact`). These complex components are themselves of type `BackboneElement`. The contents of these complex components are rendered differently in the snapshot and the differential: the snapshot repeats all members of the BackboneElement, whereas the differential just contains the relevant elements that make up the component. 
 
-[One surprising fact here is that though the differential introduces the complex component, it does not state its type (BackboneElement), but since there is no real base definition (we're defining a new resource after all), it's impossible to deduct this when processing the differential, and this must be hard-coded. I think this is incorrect] 
+>One surprising fact here is that though the differential introduces the complex component, it does not state its type (BackboneElement), but since there is no real base definition (we're defining a new resource after all), it's impossible to deduct this when processing the differential, and this must be hard-coded. I think this is incorrect. See gForge tracker item #8828. 
 
 Complex components do not introduce a new FHIR datatype, but do imply the introduction of a new local anonymous datastructure, which require naming by many programming languages (and UML). An example is the group of elements called "Contact" in "Patient.contact". This logical type is given using an extension:
 
@@ -83,6 +113,8 @@ In the core spec UML diagrams, this type name is rendered on the Class that repr
 ### Primitive value elements
 Finally, the definition of FHIR primitive types deserve mention as there are  SD's for primitives like `string` and `base64binary`. Remember that even FHIR primitive types can have extensions, so follow the same pattern as more complex types like `HumanName` (and are in fact, based on `Element`). The only noteworthy element in the definition of a primitive type is the introduction of the `value` element. This is the actual primitive, verbatim value and is rendered in XML as an attribute. Only a primitive type's `value` has its `ElementDefinition.attribute` set to `xmlAttribute`. It does *not* have a `ElementDefinition.type`, but this can easily be derived from the `path` of the first root ElementDefinition.
 
-### Obtaining the definitions
+>Note: this behaviour is going to change in an update of the spec, where primitives *will* have a `type` element, which has an extension stating the json and xml type to be used to represent the primitive. See gForge tracker item #8639.
+
+## Obtaining the definitions
 All `StructureDefinitions` for the types can be found on the FHIR specification website (as a link under the representation for each type) or in the files `profiles-types` and `profiles-resources` in `validation.zip` that is distributed in the download of the specification. These files contain `Bundle` resources which contain a `StructureDefinition` for each and every type and resource.
 
