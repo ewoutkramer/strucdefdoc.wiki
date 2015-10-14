@@ -68,7 +68,7 @@ The meaning of each element in these ElementDefinitions are:
 
 <table>
 <tr><td>path</td><td>required, and is the full path of the element, including the root (which is the type as given in the first ElementDefinition)</td></tr>
-<tr><td>name</td><td>prohibited</td></tr>
+<tr><td>name</td><td>optional</td></tr>
 <tr><td>label</td><td>optional</td></tr>
 <tr><td>code</td><td>optional</td></tr>
 <tr><td>slicing</td><td>prohibited</td></tr>
