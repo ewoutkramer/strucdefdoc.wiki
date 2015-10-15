@@ -89,11 +89,10 @@ The meaning of each element in these ElementDefinitions are:
 <tr><td>mustSupport</td><td>prohibited</td></tr>
 <tr><td>isModifier</td><td>optional</td></tr>
 <tr><td>isSummary</td><td>optional</td></tr>
-<tr><td>binding</td><td>optional</td></tr>
+<tr><td>binding</td><td>optional. Note: Binding can only be present for coded elements, string, and uri</td></tr>
 <tr><td>mapping</td><td>optional</td></tr>
 </table>
  
-
 ### Complex elements
 Since resources and datatypes are not flat structures, sometimes the paths will introduce and "travel into" complex components within the type (here: `Patient.contact`). These complex components are themselves of type `BackboneElement`. The contents of these complex components are rendered differently in the snapshot and the differential: the snapshot repeats all members of the BackboneElement, whereas the differential just contains the relevant elements that make up the component. 
 
@@ -110,6 +109,51 @@ In the core spec UML diagrams, this type name is rendered on the Class that repr
 
 > As an aside, the abstract `BackboneElement` comtains only one additional element compared to `Element`: `modifierExtension`. Because only DomainResources and BackboneElement allow a `modifierExtension`, modifier extensions cannot appear on datatypes and non-domain resources like Bundle. Normal extensions are defined on `DomainResource` and `Element` and so may appear in all DomainResources, all datatypes and all complex components.
 
+### value[x] of type "*"
+Most choice elements have a limited set of possible choices, e.g. Observation.value[x]. However in a few special cases (for example Parameters.parameter.value[x]) *any* datatype is acceptable as a choice. In the specification an asterix ("*") is shown as the type for such elements and the ElementDefinition will contain a list of `type` elements, one for each allowed datatype.
+
+### Reference(X|Y|Z) and Reference(Any)
+Much like choice types, an element that is a reference to another resource can specify the type of resource that can be referenced. In many cases this is a limited list (e.g. Observation.performer), but in a few cases a generic reference is needed, for example in List.entry.item.
+
+In the definition of a reference element, such a list is defined by giving the canonical urls for the allowed resource types in the <profile> element, like so:
+
+	<type>
+		<code value="Reference"/>
+        <profile value="http://hl7.org/fhir/StructureDefinition/Practitioner"/>
+    </type>
+    <type>
+        <code value="Reference"/>
+        <profile value="http://hl7.org/fhir/StructureDefinition/Organization"/>
+    </type>
+
+Notice that this is the only case where the profile is not actually as profile, but a base definition of a core resource. But these could turn into real constraint profiles when the reference is supposed to be to a constrained version of a resource (e.g. PatientUsLab).
+
+For references pointing to "any" resource, the common base type for all resources is used:
+
+	<type>
+		<code value="Reference" />
+		<profile value="http://hl7.org/fhir/StructureDefinition/Resource" />
+	</type>
+
+### Elements that are Resources
+Although normally Resources reference each other, there are a few cases where one resource *contains* another Resource. Most obviously this is the case for DomainResource.contained, but there are others, like Parameters.parameter.resource.
+
+In this case, the type is not a Reference, but the resource itself:
+
+	<element>
+		<path value="Parameters.parameter.resource"/>
+		<type>
+			<code value="Resource"/>
+		</type>
+	</element>
+
+### Constrained datatypes
+There is a set of constrained datatypes
+
+[TODO: describe the way all types are rendered as <type> + <code>/<profile>, there are many permutations. Then refer to this from the constrained SD page because the same logic holds. Then describe the algorithm to match diff.type to base.type and see whether it is legal]
+
+
+ 
 ### Primitive value elements
 Finally, the definition of FHIR primitive types deserve mention as there are  SD's for primitives like `string` and `base64binary`. Remember that even FHIR primitive types can have extensions, so follow the same pattern as more complex types like `HumanName` (and are in fact, based on `Element`). The only noteworthy element in the definition of a primitive type is the introduction of the `value` element. This is the actual primitive, verbatim value and is rendered in XML as an attribute. Only a primitive type's `value` has its `ElementDefinition.attribute` set to `xmlAttribute`. It does *not* have a `ElementDefinition.type`, but this can easily be derived from the `path` of the first root ElementDefinition.
 

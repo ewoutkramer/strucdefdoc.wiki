@@ -5,42 +5,67 @@
 	* Slice intro
 	* Normal ElementDefinition
 
-Todo:
+## Differential and Snapshot representations
+Structure Definitions may contain a *differential* statement, a *snapshot* statement or both.
 
-verschil base/differential/snapshot/final result is not clear in table bewlo
+Differential statements describe only the differences that they make relative to another structure definition (which is most often the base FHIR resource or data type). For example, a profile may make a single element mandatory (cardinality 1..1). In the case of a differential structure, it will contain a single element with the path of the element being made mandatory, and a cardinality statement. Nothing else is stated - all the rest of the structural information is implied (note: this means that a differential profile can be sparse and only mention the elements that are changed, without having to list the full structure).
+
+Note that a differential can choose not to constrain elements. Doing so means that the profile will be more flexible in terms of compatibility with other profiles, but will require more work to support from implementing systems. Alternatively, a profile can constrain all optional elements to be not present (max cardinality = 0) - this closes the content, which makes implementation easier, but the reduces its usefulness.
+
+Conceptually, we can define a merge operation that takes the base and applies the changes in the differential to generate the snapshot: 
+
+	snapshot = merge(core definition,differential)
+
+If a StructureDefinitions puts further constraints on another StructureDefinition, this process will repeat:
+
+	snapshot = merge(merge(merge(core definition,diff1),diff2),diff3)
+
+In order to save tools from needing to support this (repeated) operation (which is computationally intensive - and impossible if the base structure is not available), a StructureDefinition can also carry a "snapshot" - a fully calculated form of the structure that is not dependent on any other structure. 
+
+StructureDefinitions can contain both a differential and a snapshot view. In fact, this is the most useful form - the differential form serves the authoring process, while the snapshot serves the implementation tooling. StructureDefinition resources used in operational systems should always have the snapshot view populated.
+
+The next table lays out the details of how a differential is applied to the base to generate a snapshot representation (note that all elements are optional in a differential):
 
 <table>
-<tr><td>representation</td><td>prohibited</td></tr>
-<tr><td>name</td><td>?Can override a name, introduce a new name for each slice?</td></tr>
-<tr><td>label</td><td>This element is overridden by the value in the differential</td></tr>
-<tr><td>code</td><td>?Add any aliases that is present in the differential but not in the base?</td></tr> 
+<tr><td>representation</td><td>Prohibited. This element cannot be changed in a constraint.</td></tr>
+<tr><td>name</td><td>TODO ?Can override a name, introduce a new name for each slice?</td></tr>
+<tr><td>label</td><td>Overrides the value in base.</td></tr>
+<tr><td>code</td><td>Codes in the differential are added to the base (no doubles - btw what's the equality check here?)&dagger;.</td></tr> 
 <tr><td>slicing</td><td>Discussed in the section on slicing below</td></tr>
-<tr><td>short</td><td>This element is overridden by the value in the differential</td></tr>
-<tr><td>definition</td><td>This element is overridden by the value in the differential, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
-<tr><td>comments<td>This element is overridden by the value in the differential, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
-<tr><td>requirements<td>This element is overridden by the value in the differential, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
-<tr><td>alias</td><td>Only aliases that are present in the differential but not in the base.</td></tr>
-<tr><td>min</td><td>The value in the differential will override the value in base, but it must be equal to or higher than the value in base.</td></tr> 
-<tr><td>max</td><td>The value in the differential will override the value in base, but it must be equal to or lower than than the value in base.</td></tr> 
-<tr><td>base</td><td></td></tr>
-<tr><td>type</td><td>Discussed in the section on merging types below</td></tr>
-<tr><td>defaultValue[x]</td><td>prohibited</td></tr>
-<tr><td>meaningWhenMissing</td><td>prohibited</td></tr>
-<tr><td>fixed</td><td>Overridden by the value in the differential</td></tr>
-<tr><td>pattern</td><td>Overridden by the value in the differential</td></tr>
-<tr><td>example</td><td>Overridden by the value in the differential</td></tr>
-<tr><td>minValue[x]</td><td>Can only be used on ordered types, and must be larger than the minValue in base (if any)</td></tr>
-<tr><td>maxValue[x]</td><td>Can only be used on ordered types, and must be smaller than the minValue in base (if any)</td></tr>
-<tr><td>maxLength</td><td>Overridden by the value in the differential, but must be equal or smaller than the value in the base.</td></tr>
+<tr><td>short</td><td>Overrides the value in base</td></tr>
+<tr><td>definition</td><td>Overrides the value in the base, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
+<tr><td>comments<td>Overrides the value in the base, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
+<tr><td>requirements<td>Overrides the value in the base, unless the text in the differential starts with three periods (`...`), in which case the text in the differential is added to the text in the base.</td></tr>
+<tr><td>alias</td><td>Aliases in the differential will be added to the base (no doubles)&dagger;.</td></tr>
+<tr><td>min</td><td>Overrides the value in base, but it must be equal to or higher than the value in base.</td></tr> 
+<tr><td>max</td><td>Overrides the value in base, but it must be equal to or lower than than the value in base.</td></tr> 
+<tr><td>base</td><td>Prohibited. In the snapshot, this will be a copy of the `base` element in the snapshot representation of the base StructureDefinition. See below for more information about `base`.</td></tr>
+<tr><td>type</td><td>Replaces the value in base. But see the section on merging types below</td></tr>
+<tr><td>defaultValue[x]</td><td>Prohibited. This element cannot be changed in a constraint.</td></tr>
+<tr><td>meaningWhenMissing</td><td>Prohibited. This element cannot be changed in a constraint.</td></tr>
+<tr><td>fixed</td><td>Overrides the value in base.</td></tr>
+<tr><td>pattern</td><td>Overrides the value in base.</td></tr>
+<tr><td>example</td><td>Overrides the value in base.</td></tr>
+<tr><td>minValue[x]</td><td>Overrides the value in base, can only be used on ordered types and must be larger than the minValue in base (if any)</td></tr>
+<tr><td>maxValue[x]</td><td>Overrides the value in base, can only be used on ordered types and and must be smaller than the minValue in base (if any)</td></tr>
+<tr><td>maxLength</td><td>Overrides the value in base, but must be equal or smaller than the value in the base.</td></tr>
 <tr><td>condition</td><td>TODO</td></tr>
-<tr><td>constraint</td><td>Constraints from the differential will be added to the base</td></tr>
-<tr><td>mustSupport</td><td>Will override base</td></tr>
-<tr><td>isModifier</td><td>prohibited (only allowed in extension definitions)</td></tr>
-<tr><td>isSummary</td><td>Will override base</td></tr>
-<tr><td>binding</td><td>TODO</td></tr>
-<tr><td>mapping</td><td>Only add mappings where the base has no mapping for the given mapping target (ElementDefinition.mapping.identity)</td></tr>
+<tr><td>constraint</td><td>Constraints in the differential will be added to the base&dagger;.</td></tr>
+<tr><td>mustSupport</td><td>Overrides the value in base.</td></tr>
+<tr><td>isModifier</td><td>Prohibited (only allowed in extension definitions)</td></tr>
+<tr><td>isSummary</td><td>Overrides the value in base.</td></tr>
+<tr><td>binding</td><td>TODO. Note: Binding can only be present for coded elements, string, and uri</td></tr>
+<tr><td>mapping</td><td>Mappings in the differential will be added to base, when the base has no mapping for the given mapping target (ElementDefinition.mapping.identity)&dagger;</td></tr>
 </table>
 
+&dagger; Note that this means the differential cannot remove information from this element, only add to it.
 
-Note:
-eld-11: Binding can only be present for coded elements, string, and uri (xpath: not(exists(f:binding)) or
+## More on `base`
+ElementDefinition.base contains information about the core definition of the element, provided to make it unncessary for tools to trace the deviation of the element through the derived and related profile back to the original base definition. When processing a differential into a snapshot, this data is copied from the base definition, so that it is copied from the core into each successive derived StructureDefinition.
+
+Using this information tools can determine whether an element is repeating, even if the cardinality is constrained to 0..1 or 1..1 (this is still relevant in the serialization for example). The same holds when choice elements have their type choices constrained down to a single type, the `path` in the base  will still end in '[x]' to signify this.
+
+## Merging the `type` element
+The (list of) type element(s) in the differential have to be a subset of the type(s) specified in the base. Determining whether this is the case is quite involved.
+
+The simple case is where the differential lists a subset of the as the base, but with 
