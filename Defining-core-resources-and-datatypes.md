@@ -10,7 +10,7 @@ StructureDefinitions that define the content of core resources and datatypes can
 <tr><td>base</td><td>optional (see section about `base` below)</td></tr>
 </table>
 
-&dagger;Note that some core datatypes (for example markdown, oid and Age) are in fact constraints, and do have their `constrainedType` set. See also the [section on FHIR types](FHIR-typesystem)
+&dagger;Note that some core datatypes (for example markdown, oid and Age) are in fact constraints, and do have their `constrainedType` set. See also the [section on FHIR types](FHIR-typesystem).
 
 ### `base` element: Expressing the Resource and Datatype hierarchy 
 Even though these SD's do not express constraints, the value of `StructureDefinition.base` is still significant and names the base class of the given core type. Examples are:
