@@ -153,7 +153,6 @@ Each ElementDefinition can specify one or more `type` elements. Elements with mo
 
 As can be seen in this example, a `code` is used for all primitive (including constrained primitives like `markdown`) and complex types, except for the constrained versions of Quantity, which use a `profile` element.
 
-
 ### Reference(X|Y|Z) and Reference(Any)
 Much like choice types, an element that is a reference to another resource can specify the type of resource that can be referenced. In many cases this is a limited list (e.g. Observation.performer), but in a few cases a generic reference is needed, for example in List.entry.item.
 
@@ -177,7 +176,7 @@ For references pointing to "any" resource, the common base type for all resource
 		<profile value="http://hl7.org/fhir/StructureDefinition/Resource" />
 	</type>
 
-### Elements that are Resources
+### Elements that contain whole Resources
 Although normally Resources reference each other, there are a few cases where one resource *contains* another Resource. Most obviously this is the case for DomainResource.contained, but there are others, like Parameters.parameter.resource.
 
 In this case, the type is not a Reference, but the resource itself:
