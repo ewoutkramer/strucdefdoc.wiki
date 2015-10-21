@@ -3,12 +3,14 @@ StructureDefinitions that define the content of core resources and datatypes can
 <table>
 <tr><td>url</td><td>required, takes the form `http://hl7.org/fhir/StructureDefinition/<typename>`</td></tr> 
 <tr><td>kind</td><td>required, and set to either `datatype` or `resource`</td></tr>
-<tr><td>constrainedType</td><td>prohibited</td>
+<tr><td>constrainedType</td><td>prohibited&dagger;</td>
 <tr><td>abstract</td><td>optional (see section about `base` below)</td>
 <tr><td>contextType</td><td>prohibited</td>
 <tr><td>context</td><td>prohibited</td>
 <tr><td>base</td><td>optional (see section about `base` below)</td></tr>
 </table>
+
+&dagger;Note that some core datatypes (for example markdown, oid and Age) are in fact constraints, and do have their `constrainedType` set. See also the section on FHIR types in [[FHIR-typesystem]] 
 
 ### `base` element: Expressing the Resource and Datatype hierarchy 
 Even though these SD's do not express constraints, the value of `StructureDefinition.base` is still significant and names the base class of the given core type. Examples are:
