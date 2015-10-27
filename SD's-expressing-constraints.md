@@ -5,6 +5,10 @@
 	* Slice intro
 	* Normal ElementDefinition
 
+TODO: Split the description into two: 1) merging a differential to a base 2) what are correct constraints on a given base.
+
+TODO: Merge this text: http://hl7.org/fhir/profiling.html#resources
+
 ## Differential and Snapshot representations
 Structure Definitions may contain a *differential* statement, a *snapshot* statement or both.
 
@@ -54,7 +58,7 @@ The next table lays out the details of how a differential is applied to the base
 <tr><td>mustSupport</td><td>Overrides the value in base.</td></tr>
 <tr><td>isModifier</td><td>Prohibited (only allowed in extension definitions)</td></tr>
 <tr><td>isSummary</td><td>Overrides the value in base.</td></tr>
-<tr><td>binding</td><td>TODO. Note: Binding can only be present for coded elements, string, and uri</td></tr>
+<tr><td>binding</td><td>Binding can only be present for coded elements, string, and uri. See below for the section on merging bindings.</td></tr>
 <tr><td>mapping</td><td>Mappings in the differential will be added to base, when the base has no mapping for the given mapping target (ElementDefinition.mapping.identity)&dagger;</td></tr>
 </table>
 
@@ -66,6 +70,7 @@ ElementDefinition.base contains information about the core definition of the ele
 Using this information tools can determine whether an element is repeating, even if the cardinality is constrained to 0..1 or 1..1 (this is still relevant in the serialization for example). The same holds when choice elements have their type choices constrained down to a single type, the `path` in the base  will still end in '[x]' to signify this.
 
 ## Merging the `type` element
+Both the base and the differential can have one or more `type` elements. The list of types in the differential will replace the ones in the base, but must be a correct subset of those in the base (otherwise stated, they must be as least as specific as)  
 The (list of) type element(s) in the differential have to be a subset of the type(s) specified in the base. Determining whether this is the case is described using the following pseudo code, which involves both `type.code` and `type.profile` (if any), represented by the pair `type(code,profile)`:
 
 Given a list of types in the differential, verify for each type that it is a valid constraint for at least one type in the base.
@@ -87,7 +92,18 @@ Notes:
 * These rules also implicitly cover handling Reference types, where Reference(Any) (which is in fact a type(`Reference`;`http://fhir.org/StructureDefinition/Resource`) can be constrained to, say, Reference
  type(`Reference`;`http://fhir.org/StructureDefinition/Patient`) and type(`Reference`,p,q) can be constrained to type(`Reference`,p)
 
-  
 ## Merging the `binding` element
+Binding strength (`binding.strength`) in a differential has to be equal or stronger than the binding strength in the base. These are the binding strengths, in order of strength:
+
+required > extensible > preferred > example.
+
+The reference to the valueset (`binding.valueSet[x]` changes) can also be changed, according to the following rules:
+
+* If the strength is *required*, the new valueset must be a subset of the base's valueset
+* If the strength is *extensible*, the new valueset need not be a subset (although it may not contain codes for concepts that are already in base - but this cannot be determined algorithmically)
+* For other strengths, there are no rules.   
+
+## Handling slices
+
 
  
