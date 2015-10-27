@@ -158,36 +158,41 @@ Much like choice types, an element that is a reference to another resource can s
 
 In the definition of a reference element, such a list is defined by giving the canonical urls for the allowed resource types in the <profile> element, like so:
 
+```xml
 	<type>
 		<code value="Reference"/>
-        <profile value="http://hl7.org/fhir/StructureDefinition/Practitioner"/>
-    </type>
-    <type>
-        <code value="Reference"/>
-        <profile value="http://hl7.org/fhir/StructureDefinition/Organization"/>
-    </type>
+		<profile value="http://hl7.org/fhir/StructureDefinition/Practitioner"/>
+	</type>
+	<type>
+		<code value="Reference"/>
+		<profile value="http://hl7.org/fhir/StructureDefinition/Organization"/>
+	</type>
+```
 
 Notice that this is the only case where the profile is not actually as profile, but a base definition of a core resource. But these could turn into real constraint profiles when the reference is supposed to be to a constrained version of a resource (e.g. PatientUsLab).
 
 For references pointing to "any" resource, the common base type for all resources is used:
 
+```xml
 	<type>
 		<code value="Reference" />
 		<profile value="http://hl7.org/fhir/StructureDefinition/Resource" />
 	</type>
+```
 
 ### Elements that contain whole Resources
 Although normally Resources reference each other, there are a few cases where one resource *contains* another Resource. Most obviously this is the case for DomainResource.contained, but there are others, like Parameters.parameter.resource.
 
 In this case, the type is not a Reference, but the resource itself:
 
+```xml
 	<element>
 		<path value="Parameters.parameter.resource"/>
 		<type>
 			<code value="Resource"/>
 		</type>
 	</element>
-
+```
  
 ### Primitive value elements
 Finally, the definition of FHIR primitive types deserve mention as there are SD's for primitives like `string` and `base64binary`. Remember that even FHIR primitive types can have extensions, so follow the same pattern as more complex types like `HumanName` (and are in fact, based on `Element`). The only noteworthy element in the definition of a primitive type is the introduction of the `value` element. This is the actual primitive, verbatim value and is rendered in XML as an attribute. Only a primitive type's `value` has its `ElementDefinition.attribute` set to `xmlAttribute`. It does *not* have a `ElementDefinition.type`, but this can easily be derived from the `path` of the first root ElementDefinition.

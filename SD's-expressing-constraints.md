@@ -66,6 +66,28 @@ ElementDefinition.base contains information about the core definition of the ele
 Using this information tools can determine whether an element is repeating, even if the cardinality is constrained to 0..1 or 1..1 (this is still relevant in the serialization for example). The same holds when choice elements have their type choices constrained down to a single type, the `path` in the base  will still end in '[x]' to signify this.
 
 ## Merging the `type` element
-The (list of) type element(s) in the differential have to be a subset of the type(s) specified in the base. Determining whether this is the case is quite involved.
+The (list of) type element(s) in the differential have to be a subset of the type(s) specified in the base. Determining whether this is the case is described using the following pseudo code, which involves both `type.code` and `type.profile` (if any), represented by the pair `type(code,profile)`:
 
-The simple case is where the differential lists a subset of the as the base, but with 
+Given a list of types in the differential, verify for each type that it is a valid constraint for at least one type in the base.
+
+Valid type constraints are:
+* type(`Resource`) may be constrained to type(R), where R is any (abstract) resource type.
+* type(`DomainResource`) may be constrained to type(R), where R is a domain resource (Patient, Procedure, etc).
+* type(`Element`) may be constrained to type(T), where T is any primitive or unconstrained complex datatype (so all types except Age, Money etc).
+
+
+* type(T;p) is a valid type constraint for a type(T)
+* type(T;p) is a valid type constraint for a type(T;p)
+* type(T;p') is a valid type constraint for a type(T,p) if StructureDefinition p' is a valid constraint on p.
+* type(T;p',q') is a valid type constraint for a type(T,p) if StructureDefinition p' is a valid constraint on p and also StructureDefinition q' is a valid constraint on p.
+* In general: for each profile p in the base type list definition, there must exist at least one  valid constrained profile p' in the derived type list definition.
+
+Notes:
+> * Determining whether a StructureDefinition p is a constraint on another StructureDefinition q could done either by verifying that p is in the chain of ancestors of q as expressed by `base`, or we could compute whether the constraints in p are equal to or stricter than the constraints in q. The specification is currently unclear which of the two approaches is desired.
+* These rules also implicitly cover handling Reference types, where Reference(Any) (which is in fact a type(`Reference`;`http://fhir.org/StructureDefinition/Resource`) can be constrained to, say, Reference
+ type(`Reference`;`http://fhir.org/StructureDefinition/Patient`) and type(`Reference`,p,q) can be constrained to type(`Reference`,p)
+
+  
+## Merging the `binding` element
+
+ 
