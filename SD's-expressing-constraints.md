@@ -181,5 +181,13 @@ A differential may chose to skip the slicing entry, and put the `slicing` elemen
 </element>
 ```
 
+In fact, when slicing the `extension` element of a Resource, even the `slicing` element may be left out, which defaults to:
 
+```xml
+<slicing>
+	<discriminator value="url"/>
+	<ordered value="false"/>
+	<rules value="open"/>
+</slicing>
+```
  
