@@ -104,6 +104,82 @@ The reference to the valueset (`binding.valueSet[x]` changes) can also be change
 * For other strengths, there are no rules.   
 
 ## Handling slices
+Slices are described in the specification on the [Profiling](http://hl7.org/fhir/profiling.html#slicing) page. Things to note from this description are:
+
+*  Slices are initated by a "slicing entry". (...) It also contains the unconstrained definition of the element that is sliced, potentially including children of the unconstrained element, if there are any
+* Slicing can be used in any element that repeats (cardinality has a max > 1), or any element with a choice of types.
+
+In a given instance of a StructureDefinition this looks like this (in snapshot form):
+
+```xml
+<element>   <!-- slicing entry -->
+	<path value="DiagnosticReport.result"/>
+	<slicing>
+  		<discriminator value="reference.code"/>
+  		<ordered value="true"/>
+		<rules value="closed"/>
+	</slicing>
+	<!-- some elements left out -->
+	<min value="0"/>
+	<max value="*"/>
+	<base>
+  		<path value="DiagnosticReport.result"/>
+  		<min value="0"/>
+  		<max value="*"/>
+	</base>
+	<type>
+		<code value="Reference"/>
+		<profile value="http://hl7.org/fhir/StructureDefinition/Observation"/>
+	</type>
+	<!-- other elements from the original definition -->
+</element>
+<element>
+	<path value="DiagnosticReport.result"/>
+	<name value="Cholesterol"/>
+	<short value="Cholesterol Result"/>
+	<!-- more elements -->
+	<min value="1"/>
+	<max value="1"/>
+	<base>
+  		<path value="DiagnosticReport.result"/>
+  		<min value="0"/>
+  		<max value="*"/>
+	</base>
+	<type>
+  		<code value="Reference"/>
+  		<profile value="http://hl7.org/fhir/StructureDefinition/cholesterol"/>
+	</type>
+	<!-- other elements from the original definition -->
+</element>
+```
+
+Notes:
+* The slicing entry has an additional element `slicing`, but otherwise is the same as the element that is being sliced in the base, so this contains the "original" definitions. If the sliced element is a `BackboneElement`, the sliced element contains child elements, and these will appear before the first slice and after the slice entry.
+* Both slicing entry and slices contain a `base` element with the original, unconstrained cardinality from the element in the FHIR core definition for the type of resource.
+* The cardinality (`min` and `max`) of slice entry may be narrowed to reflect the cardinality constraints in the slices. E.g. if you have three slices with a max cardinality of '1', the `max` in the slicing entry could be set to '3' (but may be left at the original value).
+  
+A differential may chose to skip the slicing entry, and put the `slicing` element on the first slice instead:
+
+```xml
+<element>  <!-- first slice, with no preceding slicing entry -->
+	<path value="DiagnosticReport.result"/>
+	<name value="Cholesterol"/>
+	<slicing>
+	  <discriminator value="reference.code"/>
+	  <ordered value="true"/>
+	  <rules value="closed"/>
+	</slicing>
+	<short value="Cholesterol Result"/>
+	<definition value="Reference to Cholesterol Result."/>
+	<min value="1"/>
+	<max value="1"/>
+	<type>
+	  <code value="Reference"/>
+	  <profile value="http://hl7.org/fhir/StructureDefinition/cholesterol"/>
+	</type>
+	<!-- etcerera -->
+</element>
+```
 
 
  
