@@ -45,6 +45,7 @@ The next table lays out the details of how a differential is applied to the base
 <tr><td>max</td><td>Overrides the value in base, but it must be equal to or lower than than the value in base.</td></tr> 
 <tr><td>base</td><td>Prohibited. In the snapshot, this will be a copy of the `base` element in the snapshot representation of the base StructureDefinition. See below for more information about `base`.</td></tr>
 <tr><td>type</td><td>Replaces the value in base. But see the section on merging types below</td></tr>
+<tr><td>nameReference</td><td>Prohibited. This element cannot be changed in a constraint."</td></tr>
 <tr><td>defaultValue[x]</td><td>Prohibited. This element cannot be changed in a constraint.</td></tr>
 <tr><td>meaningWhenMissing</td><td>Prohibited. This element cannot be changed in a constraint.</td></tr>
 <tr><td>fixed</td><td>Overrides the value in base.</td></tr>
@@ -191,3 +192,38 @@ In fact, when slicing the `extension` element of a Resource, even the `slicing` 
 </slicing>
 ```
  
+
+
+```xml
+ <element>
+            <path value="Observation.valueQuantity.id"/>
+            <representation value="xmlAttr"/>
+            <short value="xml:id (or equivalent in JSON)"/>
+            <definition value="unique id for the element within a resource (for internal references)."/>
+            <min value="0"/>
+            <max value="1"/>
+            <base>
+             ** <path value="Quantity.id"/>**   <!-- Quantity.id, not the path within Observation! -->
+              <min value="0"/>
+              <max value="1"/>
+            </base>
+            <type>
+```
+
+Discriminator @type, @Profile, type@profile??
+
+Differential need not repeat <base>
+
+Function of <name> on root element in differential?
+
+valueXXXX may only appear once (for each type? really once?)
+
+What is extension structuredefinition-display-hint?
+
+Why not expand valueRange to a full type-slice in the snaphot?  Because you can still do it even if you do not implement slicing?
+
+Differentials on constrained primitives must be rooted in the base primitive, differentials on constraints on Quantity must be rooted in Quantity.
+
+May diffs be sparse trees?
+
+Equivalence between short-hand type slice and real type slice (also for comparing valid constraints)
