@@ -65,6 +65,16 @@ The next table lays out the details of how a differential is applied to the base
 
 &dagger; Note that this means the differential cannot remove information from this element, only add to it.
 
+## Element Scenarios
+To determine the merged element definition, the snapshot generator must determine the element to be "refined" or merged with the local differential definition.
+
+Elements have one or more of the following dispositions:
+* New element - no base.  Applies only in HL7 defined StructureDefinitions (profiles may not introduce new elements). Refines the type of the element.
+* Constrained element - matching path/name in a base SD. An element may refine a non-sliced or sliced element from the base. Refines the matching element from the base.
+* New slice - a newly defined named slice.  Refines the matching path from the base SD (?? not the local unsliced element ??).
+* Re-slice - a newly defined slice of an existing slice. The "parent" slice may be local or in the base SD.  Refines the parent slice??
+* Type profiled element - an element of any of the above dispositions that include a type/profile definition.  In this case, the element refines ??
+
 ## More on `base`
 ElementDefinition.base contains information about the core definition of the element, provided to make it unncessary for tools to trace the deviation of the element through the derived and related profile back to the original base definition. When processing a differential into a snapshot, this data is copied from the base definition, so that it is copied from the core into each successive derived StructureDefinition.
 
